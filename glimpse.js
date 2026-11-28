@@ -4101,8 +4101,11 @@ async function leave(href) {
   cmdSay("");
   document.documentElement.classList.add("is-leaving");
   const now = performance.now();
+  // the exit always starts from the middle of the screen: an eye that is open off to one side is replaced
+  const offCentre = tile && (Math.abs(tile.cx - wall.width / 2) > 4 * CELL_W || Math.abs(tile.cy - wall.height / 2) > 2 * CELL_H);
+  if (offCentre) closeNow();
   if (!tile) {
-    open(now, chooseTile([wall.width / 2, wall.height / 2]) || centeredTile());
+    open(now, centeredTile());
   } else if (tile.state === "closing") {
     tile.state = "opening";
     tile.lid.target = 1;
@@ -4140,6 +4143,11 @@ themeKey?.addEventListener("click", (event) => {
   event.preventDefault();
   if (picker) closePicker(true);
   else openPicker();
+});
+
+document.querySelector(".hint")?.addEventListener("click", (event) => {
+  event.preventDefault();
+  if (enterLink) leave(enterLink.href);
 });
 
 enterLink?.addEventListener("click", (event) => {
@@ -4284,3 +4292,151 @@ navigator.keyboard
 loadFace().then((loaded) => {
   face = loaded;
 });
+
+
+// ---------- side rain ----------
+// Slow columns of faint glyphs in the empty margins left and right of the code column. The pointer lights
+// them up and leaves a short trail that fades out over a couple of seconds.
+const RAIN = { speed: [5, 14], density: 0.5, base: 0.075, lit: 0.9, radius: 70, trailMs: 2000, gap: 2, buckets: 12 };
+const RAIN_GLYPHS = "01<>/\\{}[]()=+*:;.|-_#$%&@~^";
+const rainCanvas = document.createElement("canvas");
+rainCanvas.className = "rain";
+rainCanvas.setAttribute("aria-hidden", "true");
+wallCanvas.after(rainCanvas);
+const rainCtx = rainCanvas.getContext("2d");
+const trail = [];
+let rainCols = [];
+let rainSize = { w: 0, h: 0, rows: 0, span: [0, 0], cols: 0 };
+let rainFrame = 0;
+let rainLast = 0;
+let rainFade = 1;
+const pickGlyph = () => (Math.random() < RAIN.density ? RAIN_GLYPHS[Math.floor(Math.random() * RAIN_GLYPHS.length)] : " ");
+
+function layoutRain() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = rainCanvas.clientWidth;
+  const h = rainCanvas.clientHeight;
+  rainCanvas.width = Math.round(w * dpr);
+  rainCanvas.height = Math.round(h * dpr);
+  rainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const [left, right] = columnOf(w);
+  const cols = Math.floor(w / CELL_W);
+  const rows = Math.ceil(h / CELL_H) + 2;
+  const span = [Math.floor(left / CELL_W), Math.ceil(right / CELL_W)];
+  rainSize = { w, h, rows, span, cols };
+  rainCols = [];
+  for (let c = 0; c < cols; c++) {
+    if (c >= span[0] - RAIN.gap && c <= span[1] + RAIN.gap) continue;
+    const reach = c < span[0] ? span[0] - RAIN.gap - c : c - span[1] - RAIN.gap;
+    rainCols.push({
+      c,
+      reach,
+      off: Math.random() * CELL_H,
+      v: prefersStill() ? 0 : RAIN.speed[0] + Math.random() * (RAIN.speed[1] - RAIN.speed[0]),
+      glyphs: Array.from({ length: rows }, pickGlyph),
+    });
+  }
+}
+
+function rainGlow(x, y, now) {
+  let best = 0;
+  for (const p of trail) {
+    const age = (now - p.t) / RAIN.trailMs;
+    if (age >= 1) continue;
+    const dx = x - p.x;
+    const dy = y - p.y;
+    const d2 = dx * dx + dy * dy;
+    const r = RAIN.radius * (1 - 0.45 * age);
+    if (d2 > r * r) continue;
+    const g = Math.exp(-d2 / (0.35 * r * r)) * (1 - age) ** 1.5;
+    if (g > best) best = g;
+  }
+  return best;
+}
+
+function drawRain(now) {
+  rainFrame = 0;
+  const dt = rainLast ? Math.min(0.05, (now - rainLast) / 1000) : 0;
+  rainLast = now;
+  while (trail.length && now - trail[0].t > RAIN.trailMs) trail.shift();
+  if (leaving) rainFade = Math.max(0, rainFade - dt * 2.5);
+  const { w, h, rows } = rainSize;
+  rainCtx.clearRect(0, 0, w, h);
+  if (rainFade <= 0 || !rainCols.length) return;
+  rainCtx.font = `${FONT_PX}px "Plex Mono", monospace`;
+  rainCtx.textBaseline = "alphabetic";
+  const buckets = Array.from({ length: RAIN.buckets }, () => []);
+  const lit = Array.from({ length: RAIN.buckets }, () => []);
+  let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  for (const p of trail) {
+    minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x); minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+  }
+  const pad = RAIN.radius;
+  for (const col of rainCols) {
+    col.off += col.v * dt;
+    while (col.off >= CELL_H) {
+      col.off -= CELL_H;
+      col.glyphs.pop();
+      col.glyphs.unshift(pickGlyph());
+    }
+    const x = col.c * CELL_W;
+    const edge = smooth(clamp(col.reach / 10, 0, 1));
+    const near = trail.length && x > minX - pad && x < maxX + pad;
+    for (let k = 0; k < rows; k++) {
+      const ch = col.glyphs[k];
+      if (ch === " ") continue;
+      const y = (k - 1) * CELL_H + col.off;
+      const fadeY = smooth(clamp(y / (4 * CELL_H), 0, 1)) * smooth(clamp((h - y) / (4 * CELL_H), 0, 1));
+      const base = RAIN.base * edge * fadeY;
+      const g = near && y > minY - pad && y < maxY + pad ? rainGlow(x + CELL_W / 2, y - CELL_H / 2, now) : 0;
+      if (g > 0.02) {
+        // lit glyphs shimmer a little
+        if (Math.random() < 0.04) col.glyphs[k] = RAIN_GLYPHS[Math.floor(Math.random() * RAIN_GLYPHS.length)];
+        const level = Math.min(RAIN.buckets - 1, Math.floor(g * RAIN.buckets));
+        lit[level].push(x, y + FONT_PX * EM_TOP - CELL_H + 1, col.glyphs[k]);
+      } else if (base > 0.004) {
+        const level = Math.min(RAIN.buckets - 1, Math.floor((base / RAIN.base) * RAIN.buckets));
+        buckets[level].push(x, y + FONT_PX * EM_TOP - CELL_H + 1, ch);
+      }
+    }
+  }
+  const draw = (list, rgb, alphaOf) => {
+    list.forEach((items, level) => {
+      if (!items.length) return;
+      rainCtx.fillStyle = `rgba(${rgb}, ${(alphaOf(level) * rainFade).toFixed(3)})`;
+      for (let i = 0; i < items.length; i += 3) rainCtx.fillText(items[i + 2], items[i], items[i + 1]);
+    });
+  };
+  draw(buckets, INK, (level) => RAIN.base * ((level + 1) / RAIN.buckets));
+  draw(lit, visit?.glow || INK, (level) => RAIN.base + (RAIN.lit - RAIN.base) * ((level + 1) / RAIN.buckets));
+  if (!document.hidden && (rainFade > 0 || trail.length)) rainFrame = requestAnimationFrame(drawRain);
+}
+
+function wakeRain() {
+  if (!rainFrame) {
+    rainLast = 0;
+    rainFrame = requestAnimationFrame(drawRain);
+  }
+}
+
+window.addEventListener(
+  "pointermove",
+  (event) => {
+    if (touchMode) return;
+    const now = performance.now();
+    const last = trail[trail.length - 1];
+    if (!last || Math.hypot(event.clientX - last.x, event.clientY - last.y) > 6 || now - last.t > 40) trail.push({ x: event.clientX, y: event.clientY, t: now });
+    if (trail.length > 160) trail.shift();
+    wakeRain();
+  },
+  { passive: true },
+);
+window.addEventListener("resize", () => {
+  layoutRain();
+  wakeRain();
+});
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) wakeRain();
+});
+layoutRain();
+wakeRain();
