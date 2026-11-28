@@ -1,6 +1,6 @@
 {
  "owner": "skurbro",
- "fetchedAt": "2026-11-28T14:24:23.116Z",
+ "fetchedAt": "2026-11-28T15:48:18.331Z",
  "about": {
   "repo": "skurbro",
   "lines": [
@@ -308,7 +308,7 @@
   },
   {
    "repo": "metaray",
-   "url": "https://skurbro.github.io/metaray/",
+   "url": "https://skurbro.dev/metaray/",
    "cover": "shots/covers/metaray.svg",
    "description": "Change where, when and on which phone a photo or video was taken, right in your browser.",
    "tag": "Web · JavaScript",
@@ -356,7 +356,7 @@
     "",
     "Built with JavaScript · WebAssembly · ExifTool · MapLibre · GitHub Pages",
     "",
-    "[Visit](https://skurbro.github.io/metaray/)"
+    "[Visit](https://skurbro.dev/metaray/)"
    ]
   },
   {

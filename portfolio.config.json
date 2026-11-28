@@ -3,7 +3,7 @@
     "name": "Artem Skurchynskyi",
     "barTitle": "ARTEM SKURCHYNSKYI",
     "terminalUser": "skurbro",
-    "domain": "skurbro.github.io",
+    "domain": "skurbro.dev",
     "tagline": "security, trading systems, local-first tools.",
     "github": "skurbro",
     "storagePrefix": "portfolio"
@@ -165,7 +165,7 @@
         "MapLibre",
         "GitHub Pages"
       ],
-      "url": "https://skurbro.github.io/metaray/",
+      "url": "https://skurbro.dev/metaray/",
       "cover": "shots/covers/metaray.svg"
     },
     {
