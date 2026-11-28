@@ -1,0 +1,70 @@
+{
+ "from": "2026-01-01",
+ "to": "2026-11-28",
+ "fetchedAt": "2026-11-28T13:30:26.510Z",
+ "scope": "GitHub-attributed public commit contributions per repository and month",
+ "months": [
+  {
+   "month": "2026-01",
+   "top": [
+    {
+     "repo": "skurbro",
+     "owner": "skurbro",
+     "commits": 4
+    }
+   ]
+  },
+  {
+   "month": "2026-02",
+   "top": []
+  },
+  {
+   "month": "2026-03",
+   "top": []
+  },
+  {
+   "month": "2026-04",
+   "top": []
+  },
+  {
+   "month": "2026-05",
+   "top": []
+  },
+  {
+   "month": "2026-06",
+   "top": []
+  },
+  {
+   "month": "2026-07",
+   "top": []
+  },
+  {
+   "month": "2026-08",
+   "top": []
+  },
+  {
+   "month": "2026-09",
+   "top": []
+  },
+  {
+   "month": "2026-10",
+   "top": [
+    {
+     "repo": "metaray",
+     "owner": "skurbro",
+     "commits": 4
+    }
+   ]
+  },
+  {
+   "month": "2026-11",
+   "top": [
+    {
+     "repo": "TaxjarProject",
+     "owner": "adapsss",
+     "commits": 10
+    }
+   ]
+  }
+ ]
+}

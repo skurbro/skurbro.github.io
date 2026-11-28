@@ -1,0 +1,295 @@
+{
+  "identity": {
+    "name": "Artem Skurchynskyi",
+    "barTitle": "ARTEM SKURCHYNSKYI",
+    "terminalUser": "skurbro",
+    "domain": "skurbro.github.io",
+    "tagline": "security, trading systems, local-first tools.",
+    "github": "skurbro",
+    "storagePrefix": "portfolio"
+  },
+  "about": {
+    "bio": "I'm Artem, a cyber security engineering student at TalTech in Tallinn. I like building the tools I actually use: a trading terminal, an attack-surface platform, a board for running AI coding agents side by side, and desktop apps that keep keys and data on my own machine.\n\nBeyond security I'm a big fan of military technology: drones, electronic warfare, sensors and how modern defence systems are engineered end to end. The other obsession is quant engineering: market microstructure, risk models, and the infrastructure that turns research into orders without blowing up.\n\nI'm drawn to hard problems, architectural and otherwise: systems that have to hold up against real money, real attackers or real scale, where the interesting part is how the pieces fit together. I like to design the whole thing first, think through the failure modes, and only then build. Claude helps me get from that design to working software faster, which lets me take on bigger ideas than I could alone. I care about software that is fast, local-first and honest about what it does.\n\nCertifications: CCNA (Routing & Switching), Red Hat System Administration (RHCSA I & II), NDG Linux Essentials.",
+    "extra": "Tallinn · TalTech · security · militech · quant"
+  },
+  "links": [
+    {
+      "label": "GitHub",
+      "url": "https://github.com/skurbro"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/artem-skurchynskyi-2abab1247/"
+    }
+  ],
+  "work": [
+    {
+      "when": "12/2025 – present",
+      "title": "AI Trainer (freelance)",
+      "org": "Invisible Technologies",
+      "where": "Remote",
+      "desc": "Evaluated, trained and fine-tuned AI models on complex code generation and technical reasoning tasks, under NDA."
+    },
+    {
+      "when": "11/2026",
+      "title": "WiseStart 2026 Hackathon",
+      "org": "Tax Jar",
+      "where": "Tallinn",
+      "desc": "Team of four. Built the tax engine and backend: a payment classifier on structural signals that add up to a score (reserve tax, ask the user, or treat as personal), tax rules for 80 countries generated from source files, and money kept as integer minor units with fuzz-tested splits. Froze the API contract on day one so four people could build in parallel, and set up the CI/CD pipeline to AWS.",
+      "url": "https://devpost.com/software/werywery-team-tax-jar-project"
+    },
+    {
+      "when": "04/2026 – 09/2026",
+      "title": "InfoSec Engineer",
+      "org": "Veriff",
+      "where": "Tallinn",
+      "desc": "Assisting with security frameworks, documentation, and guidelines. Improving security awareness through analytics, reminders, and announcements. Performing daily compliance checks. Gathering evidence for and participating in internal audits. Assisting with Third-Party Risk Management. Engagement and assisting in more technical tasks, such as system monitoring, log analysis, incident investigation, threat analysis, and vulnerability testing.",
+      "url": "https://www.veriff.com"
+    },
+    {
+      "when": "03/2026 – 04/2026",
+      "title": "Cyber Defence Specialist, Blue Team (Edge Defence / WAF)",
+      "org": "NATO CCDCOE Locked Shields 2026",
+      "where": "TalTech Blue Team",
+      "desc": "TalTech placed 3rd of 16 blue teams in the Partners' Run, the official pre-run of the world's largest live-fire cyber defence exercise. I owned the edge defence layer: ModSecurity v3 with OWASP CRS on Nginx in front of 50+ web assets under live red-team attack, built and tuned on the same day the attacks began and switched from detection to blocking without taking services down.",
+      "url": "https://ccdcoe.org/exercises/locked-shields/"
+    },
+    {
+      "when": "2024 – 06/2027",
+      "title": "BSc Cybersecurity Engineering",
+      "org": "TalTech",
+      "where": "Tallinn",
+      "desc": "Diploma thesis: an automated incident response system that anchors security alerts on a permissioned blockchain so the evidence trail cannot be quietly edited.",
+      "url": "https://taltech.ee"
+    }
+  ],
+  "projects": [
+    {
+      "name": "Quant",
+      "tag": "Trading · Python",
+      "desc": "My own systematic trading desk, built the way big funds build theirs: research, risk and execution in one terminal around a machine-learning core.",
+      "long": "I want to trade the way the big funds do: systematically, with proper research, risk control and execution behind every position, not on gut feeling. Quant is the whole loop in one place: it records market data, lets me test ideas properly, turns the ones that survive into trade ideas, and only then lets them near an order.\n\nThe data side is its own small product. A recorder captures live crypto futures data around the clock, and a local data lake holds years of history: crypto from the exchanges' public archives, plus long FX, gold and stock-index series for research. Everything is checked for gaps and bad windows before a single backtest touches it.\n\nThe part I'm proudest of is the discipline. Every hypothesis is written down before it is tested, every attempt is counted, and results are corrected for how many times I've tried, so a lucky backtest can't fool me. A factor risk model shows whether a strategy found a real edge or just rode the market. More than a dozen ideas died on that table, and their numbers are kept so the same mistake isn't made twice. The first one to survive its one-time holdout, a multi-asset mix of risk parity and trend following, now runs as a weekly paper portfolio.\n\nSafety is built in, not bolted on: a risk engine has the final word on every trade, a guardian closes anything left unprotected within about a second, and risky actions in the desk need a one-time code. It passed a 72-hour run on a demo account with zero reconciliation mismatches, plus kill-switch drills.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "Python",
+        "NautilusTrader",
+        "Polars",
+        "scikit-learn",
+        "SQLite",
+        "WebSocket",
+        "launchd"
+      ],
+      "cover": "shots/covers/quant.svg"
+    },
+    {
+      "name": "Kiroshi",
+      "tag": "Security · Python",
+      "desc": "An attack-surface and threat-intelligence platform: see what your organisation exposes before someone else does.",
+      "long": "Kiroshi answers two questions for a defender: what of ours is visible on the internet, and is any of it leaking? It finds domains, origin servers hiding behind CDNs, exposed services, and accounts and code tied to the organisation, then watches leak sources and dark-web search engines for mentions.\n\nInstead of gluing together dozens of third-party tools, I rebuilt each technique as a native plugin, 42 so far, grouped into discovery, exposure, identity, leaks and dark web. Native means every finding comes out in the same shape, there are fewer moving parts to break, and each plugin can be tested on its own. Each one ships with tests and a live run against targets we're allowed to scan before it is merged.\n\nUnder the hood it is a FastAPI service with a PostgreSQL store, background workers on a Redis queue for long scans, and Tor routing for the dark-web sources. The long-term direction is a Palantir-style ontology where assets, findings and threats are linked objects you can act on, rather than rows in a report.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "Celery",
+        "PostgreSQL",
+        "Redis",
+        "SQLAlchemy",
+        "Docker",
+        "Tor"
+      ],
+      "cover": "shots/covers/kiroshi.svg"
+    },
+    {
+      "name": "Relic",
+      "tag": "Agent tooling · TypeScript + Rust",
+      "desc": "A board for running several AI coding agents at once, each in its own live terminal, that keeps working when you close the window.",
+      "long": "Once you work with more than one coding agent, tabs stop scaling. Relic puts them on an infinite canvas: each card is a real terminal running a coding agent, next to cards for API-driven agents, git state and files, with a timeline of what every agent did and when.\n\nThe trick is that the terminals don't belong to the window. A small Rust daemon owns them, keeps the screen state of every terminal and logs every event, so you can close the app, reopen it, and the board reconnects to the same running agents exactly where they were.\n\nThe interface is Electron with SolidJS and talks to the daemon over a local socket with compact binary messages, so dozens of busy terminals stay smooth. Everything stays local: no accounts, no servers, and it uses the subscriptions you already pay for instead of API keys. It's in active development; next up are orchestration between agents and voice control.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "TypeScript",
+        "Rust",
+        "Electron",
+        "SolidJS",
+        "PTY"
+      ],
+      "cover": "shots/covers/relic.svg"
+    },
+    {
+      "name": "Balance Collector",
+      "tag": "Web3 · Tauri",
+      "desc": "A desktop app that finds every coin and DeFi position across dozens of wallets and moves funds safely in a few clicks.",
+      "long": "Managing fifty wallets by hand across twenty-five chains is miserable, so I built a tool for it. One scan shows everything: coins, tokens, staking and liquidity positions, with totals by chain, protocol and wallet, and a click on any number drills down to the positions behind it.\n\nFrom there it can sweep many wallets into one, spread funds from one wallet to many, and unwind DeFi positions like lending, Pendle and staking. Because it touches real money, it never sends anything without showing the full plan and asking for confirmation, always leaves enough gas so no wallet gets stuck, and streams every step live so you can see exactly what happened.\n\nPrivate keys live in a separate background process and are read only at the moment of signing, never logged or stored in the database. Exiting DeFi positions was the hardest part: some protocols never published their contract interfaces, so I recovered the functions straight from the deployed bytecode, and every exit is simulated on-chain before a single transaction is signed. It ships as a native macOS app of about 9 MB with its own design system.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "TypeScript",
+        "Rust",
+        "Tauri",
+        "React",
+        "viem",
+        "SQLite"
+      ],
+      "cover": "shots/covers/balance-collector.svg"
+    },
+    {
+      "name": "Blockchain Incident Response",
+      "tag": "Diploma · Security",
+      "desc": "My diploma thesis: incident response where the evidence trail can't be quietly rewritten, not even by an admin.",
+      "long": "In most security teams, whoever has admin rights can edit the logs. My thesis closes that gap. Network alerts are collected and analysed in an Elastic-based SIEM, and a fingerprint of each one is written to a private blockchain run by two parties, the security team and an auditor. A record only counts when both sign it, so no single person can change history.\n\nThe pipeline: Suricata watches the network, Filebeat and Logstash ship alerts into Elasticsearch and Kibana, and a Python bridge commits each alert's metadata and hash to a Hyperledger Fabric network with Raft ordering. Later anyone can recompute the hash of a log and prove it hasn't been touched.\n\nPersonal data never goes on-chain: IP addresses and raw payloads are encrypted with AES-256-GCM inside the SIEM and only hashes are anchored, which keeps the design GDPR-friendly. On top of that, automated playbooks respond to an incident the moment it is confirmed, and the whole lab runs in Docker with nothing exposed beyond the host.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "Python",
+        "Hyperledger Fabric",
+        "Suricata",
+        "Elasticsearch",
+        "Ansible",
+        "Docker"
+      ],
+      "cover": "shots/covers/blockchain-incident-response.svg"
+    },
+    {
+      "name": "METARAY",
+      "tag": "Web · JavaScript",
+      "desc": "Change where, when and on which phone a photo or video was taken, right in your browser.",
+      "long": "Drop in photos or videos, pick a new spot on a 3D map, choose a phone model, set the date and camera settings, and save. It handles whole batches and can scatter the locations so the files don't all share one point.\n\nThe map is dark and three-dimensional with extruded buildings, you can search any address or pick a city and district from quick lists, and the original shooting location of every file shows up as a dot so you can see what you're changing. It reads and writes JPG, HEIC, PNG, DNG, TIFF, WebP, MOV and MP4.\n\nNothing is uploaded anywhere. ExifTool, the industry standard for metadata, runs inside the page itself compiled to WebAssembly, so your files never leave your device. It's live on GitHub Pages and deploys automatically on every push.",
+      "githubRepo": "skurbro/metaray",
+      "shots": [],
+      "stack": [
+        "JavaScript",
+        "WebAssembly",
+        "ExifTool",
+        "MapLibre",
+        "GitHub Pages"
+      ],
+      "url": "https://skurbro.github.io/metaray/",
+      "cover": "shots/covers/metaray.svg"
+    },
+    {
+      "name": "Arbitr Screener",
+      "tag": "Trading · Electron",
+      "desc": "A trading terminal that hunts for price gaps between eight crypto exchanges and on-chain pools.",
+      "long": "The price of the same coin drifts apart between exchanges, and between spot and futures. Arbitr Screener watches Binance, Bybit, OKX, KuCoin, Gate, MEXC, Bitget and HTX at once, plus decentralised pools on several networks, and surfaces those gaps as they open.\n\nIt covers every angle of the trade: spot-to-spot spreads, futures spreads, spot versus futures basis, and a funding tab that pairs the lowest and highest funding rates with their 8-hour difference and yearly yield. A candle terminal shows the same coin across all exchanges side by side and can pop out into its own window.\n\nIt's laid out like a trading desk: a journal of open positions with live profit, take-profit and stop alerts and accrued funding, live exchange positions pulled through API keys with leverage and liquidation price, and a history of every gap above 1% with how long it took to close. Keys are encrypted with the system keychain. One-click execution across exchanges is next.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "JavaScript",
+        "Electron",
+        "Canvas",
+        "REST",
+        "WebSocket"
+      ],
+      "cover": "shots/covers/arbitr-screener.svg"
+    },
+    {
+      "name": "Sentinel",
+      "tag": "macOS · Swift",
+      "desc": "A native Mac app that shows what every process on your machine is really doing.",
+      "long": "Activity Monitor tells you what is running; Sentinel tells you whether you should care. It draws the full process tree and who talks to whom, checks every app's code signature, lists open network ports, and raises findings when something looks off.\n\nEvery process gets a risk score: is it signed, does it live in a folder any user can write to, did a GUI app just spawn a shell, is it talking to the network or listening on every interface, does it carry a debugging entitlement. A graph view shows how processes relate. The status bar shows the security state of the Mac itself, such as System Integrity Protection and disk access permissions.\n\nIt learns what normal looks like on your machine, so the alerts get quieter and sharper over time. Fully native Swift with SwiftUI and AppKit on top of the system's own process and security APIs: no web views, and it never makes a network request of its own.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "Swift",
+        "SwiftUI",
+        "AppKit",
+        "libproc",
+        "Security.framework"
+      ],
+      "cover": "shots/covers/sentinel.svg"
+    },
+    {
+      "name": "Jarvis",
+      "tag": "AI · TypeScript",
+      "desc": "A personal voice assistant that lives on my Mac and keeps its memory in my notes.",
+      "long": "Jarvis is a local assistant that runs on my own Mac. I talk to it, it talks back, and it keeps its memory in my Obsidian vault, so whatever it learns becomes a linked note I can read and edit myself. When it answers, it can search my notes, follow the links between them and cite where it found something.\n\nIt reads and browses on its own but asks before running commands or touching anything outside the vault. Conversations can be resumed later, which keeps answers fast and cheap, and every session starts clean so it never picks up settings or tools it shouldn't have.\n\nVoice works both ways, speech in and a natural-sounding voice out, and the speech engines are swappable. It runs on a flat subscription rather than pay-per-use API billing.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "TypeScript",
+        "Agent SDK",
+        "Node.js",
+        "Python",
+        "Obsidian"
+      ],
+      "cover": "shots/covers/jarvis.svg"
+    },
+    {
+      "name": "Tax Jar",
+      "tag": "Hackathon · Full stack",
+      "desc": "Built at the WiseStart 2026 hackathon with three teammates: a Wise add-on that sets aside tax from incoming client payments automatically.",
+      "long": "Freelancers get paid, spend it, and then get a surprise tax bill. Tax Jar recognises which incoming payments are income and moves the right share into a separate jar, across currencies and 80 countries, and explains every decision it makes.\n\nI built the tax engine and the backend. Instead of keyword lists or a black-box model, the classifier adds up structural signals into a score: high enough and tax is reserved, in the middle it asks you, low and it's treated as personal, and your answer is remembered. The rules for all 80 countries are generated from source files by a tested build script, and money is kept as integer minor units so every split adds up to the cent, which fuzz tests prove.\n\nWe froze the API contract on day one with contract tests so four people could build in parallel, and I set up the CI/CD pipeline: tests, images pushed to AWS, and production deploys gated on a green build.",
+      "githubRepo": "adapsss/TaxjarProject",
+      "shots": [],
+      "stack": [
+        "Python",
+        "FastAPI",
+        "PostgreSQL",
+        "React",
+        "TypeScript",
+        "Docker",
+        "AWS"
+      ],
+      "url": "https://devpost.com/software/werywery-team-tax-jar-project",
+      "cover": "shots/covers/tax-jar.svg"
+    },
+    {
+      "name": "Subscription Bot",
+      "tag": "Payments · Python",
+      "desc": "A payment bot I built for an online community: members pay for a subscription in crypto and get access automatically.",
+      "long": "A community wanted to sell paid membership without anyone handing out access by hand. The bot creates a crypto invoice for each member, waits for the payment provider to confirm it, then grants the member's role in the community automatically and takes it away when the subscription runs out. A separate admin bot in Telegram shows the service's health and exports the member list.\n\nBecause it handles payments, it is built defensively. The server has no open inbound ports at all, everything comes in through a Cloudflare tunnel. Every payment webhook is checked with an HMAC-SHA512 signature in constant time, with a body size limit and an optional IP allowlist. Payment records are encrypted one by one with AES-256-GCM, and user IDs are stored only as HMAC values.\n\nIt has been running in production for months. The most interesting bugs were real-world ones: Cloudflare's bot protection silently swallowing payment webhooks, and signatures that failed to match because of Cyrillic characters in the payload.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "Python",
+        "discord.py",
+        "Flask",
+        "Telegram Bot API",
+        "SQLite",
+        "Docker",
+        "Cloudflare Tunnel"
+      ],
+      "cover": "shots/covers/subscription-bot.svg"
+    },
+    {
+      "name": "Secure Password Manager",
+      "tag": "Security · TypeScript",
+      "desc": "A self-hosted password manager where every field is encrypted on its own.",
+      "long": "Each password, username and note is encrypted separately with modern cryptography, and the master password is never stored anywhere. It comes with a web interface and a command-line tool that work on the same encrypted database.\n\nUnder the hood: Argon2id turns the master password into a key, a separate key is derived for every entry, and each field is sealed with AES-256-GCM so any tampering is detected. Sessions are protected against cross-site attacks, all input is strictly validated, and code quality and security are checked continuously by SonarCloud.",
+      "githubRepo": "skurbro/Secure_Password_Manager",
+      "shots": [],
+      "stack": [
+        "TypeScript",
+        "React",
+        "Express",
+        "SQLite",
+        "Argon2id"
+      ],
+      "url": "https://github.com/skurbro/Secure_Password_Manager",
+      "cover": "shots/covers/secure-password-manager.svg"
+    }
+  ],
+  "talks": [],
+  "wallRepos": [
+    [
+      "skurbro/metaray",
+      3
+    ],
+    [
+      "skurbro/Secure_Password_Manager",
+      3
+    ]
+  ],
+  "siteStack": [
+    {
+      "name": "Vanilla JS",
+      "via": "zero-build frontend"
+    },
+    {
+      "name": "Canvas 2D",
+      "via": "intro + contribution ink"
+    }
+  ]
+}
