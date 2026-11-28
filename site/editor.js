@@ -152,6 +152,8 @@ const entries = [
   { id: "work", label: "work/", kind: "work", tile: "work" },
   ...projectEntries.filter((entry) => !entry.parent),
   ...children,
+  // the wheel stops here: a closing card instead of looping back
+  { id: "end", label: "the end", kind: "end", tile: "end" },
 ];
 const items = entries.filter((entry) => !entry.parent).map((entry) =>
   entry.kind === "project" ? { entry, label: entry.label, src: entry.data.cover || entry.data.images[0]?.file, pushed: entry.data.pushed } : { entry, label: entry.label, tile: entry.tile },
@@ -547,7 +549,29 @@ function moreSpec() {
   };
 }
 
+function endSpec() {
+  const seen = items.length - 1;
+  return {
+    cwd: "~",
+    branch: null,
+    blocks: [
+      {
+        cmd: "exit",
+        out: [
+          { segments: ["that's everything."] },
+          { segments: [`you've seen all ${seen} blocks, thanks for scrolling this far.`] },
+          { segments: [" "] },
+          { segments: ["if something caught your eye, I'm one message away:"] },
+        ],
+      },
+      { cmd: "ls links/", out: [{ segments: about.links.flatMap((link, k) => [...(k ? ["   "] : []), [link.name, "", link.url]]) }] },
+      { cmd: "cd ~", out: [{ segments: [["↑ back to whoami", "", "#about"], ["   or scroll back up the wheel", "t-dim"]] }] },
+    ],
+  };
+}
+
 function textOf(entry) {
+  if (entry.kind === "end") return "that's everything. thanks for scrolling this far.";
   if (entry.kind === "work") return (content.work || []).map((item) => `${item.title} ${item.org || ""} ${item.desc || ""}`).join(" ");
   if (entry.kind === "talks") return (content.talks || []).map((item) => `${item.name} ${item.place} ${item.desc || ""}`).join(" ");
   if (entry.kind === "more") return childrenOf("more").map((child) => `${child.data.repo} ${child.data.description || ""}`).join(" ");
@@ -570,6 +594,7 @@ function barView(entry) {
   }
   if (entry.kind === "talks") return [["TALKS", String((content.talks || []).length)], ["COUNTRIES", "4"], ["SINCE", "2022"]];
   if (entry.kind === "more") return [["PROJECTS", String(childrenOf("more").length)]];
+  if (entry.kind === "end") return [["SEEN", `${items.length - 1}/${items.length - 1}`], ["STATUS", "EOF"]];
   if (entry.kind === "stack") return [["LANGS", String(stack.languages.length)], ["TOOLS", String(stack.tools.length)], ["AI", String(stack.ai?.length ?? 0)]];
   return [["REPOS", fmt(snapshot.stars.repositoryCount)], ["STARS", fmt(snapshot.stars.total)], ["FOLLOWERS", fmt(snapshot.followers)]];
 }
@@ -620,6 +645,11 @@ function open(entry) {
     winbar.textContent = `more/ — ${childrenOf("more").length} projects`;
     tabFile.textContent = "/more/";
     terminal.show(moreSpec());
+    cleanup = () => terminal.destroy();
+  } else if (entry.kind === "end") {
+    winbar.textContent = "fish — ~ · EOF";
+    tabFile.textContent = "/the end";
+    terminal.show(endSpec());
     cleanup = () => terminal.destroy();
   } else if (entry.kind === "themes") {
     const included = themes.filter((theme) => theme.included).length;

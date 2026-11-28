@@ -1,5 +1,5 @@
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-const WHEEL = { radius: 520, step: 0.155, reach: 0.82, box: [150, 94], small: 0.64, tilt: 0.55, rim: 96, pad: 150, drag: 64, response: 0.34 };
+const WHEEL = { radius: 520, step: 0.155, reach: 0.82, box: [150, 94], small: 0.64, tilt: 0.55, rim: 96, pad: 150, drag: 64, response: 0.34, give: 0.35, rest: 220 };
 const INK = { seed: 4014, peaks: 0.62, reach: 48, single: 26, form: 2800, tail: 1.12, sway: 1400, swing: 0.3, reachOut: 1.6, cycles: 2.5 };
 const MARK = ["M8 16L36 40L8 64L18 74L54 40L18 6Z", "M52 62H84V74H52Z"];
 const TAU = Math.PI * 2;
@@ -312,6 +312,20 @@ function paintTile(kind, { colors, palettes, stack, wordmark }) {
     g.stroke();
     g.fillStyle = `rgb(${colors.accent})`;
     [[0.2, -0.1], [-0.12, 0.12], [0.05, -0.22], [-0.24, -0.04]].forEach(([dx, dy]) => g.fillRect(w / 2 + dx * h - 1.5, (h - 8) / 2 + 2 + dy * h - 1.5, 3, 3));
+  } else if (kind === "end") {
+    // closing tile: a dimmed column of rules ending in a bright EOF marker
+    g.fillStyle = `rgba(${colors.ink},0.9)`;
+    [0.86, 0.62, 0.74, 0.4].forEach((len, k) => {
+      g.globalAlpha = 0.16 + 0.07 * k;
+      g.fillRect(14, 12 + k * 9, (w - 28) * len, 2);
+    });
+    g.globalAlpha = 1;
+    g.font = '600 15px "Plex Mono", ui-monospace, monospace';
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText("~ EOF ~", w / 2, h - 30);
+    g.fillStyle = `rgb(${colors.accent})`;
+    g.fillRect(w / 2 - 14, h - 19, 28, 2);
   } else if (kind === "themes") {
     const list = palettes.length ? palettes : [{ bg: colors.paper, accent: colors.paper, fg: colors.paper }];
     const sw = w / list.length;
@@ -337,7 +351,7 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
   list.setAttribute("aria-label", host.getAttribute("aria-label") || "Projects");
   const mark = make("span", "wheel-mark");
   mark.setAttribute("aria-hidden", "true");
-  const hint = make("p", "wheel-hint", "scroll · drag the wheel");
+  const hint = make("p", "wheel-hint", "scroll · one block at a time");
   hint.setAttribute("aria-hidden", "true");
   const nodes = items.map((item, k) => {
     const li = make("li");
@@ -378,6 +392,8 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
   let drag = null;
   let moved = false;
   let wheelAcc = 0;
+  let wheelAt = 0;
+  let wheelLock = false;
   let live = true;
   let foot = null;
   let model = null;
@@ -387,14 +403,12 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
   let wantForm = false;
   let formed = reduced.matches;
 
-  const wrap = (k) => ((Math.round(k) % n) + n) % n;
-  const index = () => wrap(target);
-  const offOf = (k, p) => {
-    let off = (k - p) % n;
-    if (off > n / 2) off -= n;
-    if (off < -n / 2) off += n;
-    return off;
-  };
+  // a straight list with hard ends, no wrap-around
+  const fit = (k) => clamp(Math.round(k), 0, n - 1);
+  const index = () => fit(target);
+  const offOf = (k, p) => k - p;
+  // past either end the drag only gives a little (rubber band)
+  const band = (p) => (p < 0 ? -WHEEL.give * (1 - 1 / (1 - p)) : p > n - 1 ? n - 1 + WHEEL.give * (1 - 1 / (1 + p - (n - 1))) : p);
 
   function recolorNow() {
     const style = getComputedStyle(document.body);
@@ -615,6 +629,7 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
   }
 
   function moveTo(next) {
+    next = fit(next);
     if (next === target) return;
     target = next;
     changed();
@@ -626,7 +641,7 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
   }
 
   function select(k, { animate = true } = {}) {
-    const next = Math.round(target) + offOf(k, Math.round(target));
+    const next = fit(k);
     if (!animate) {
       pos = next;
       vel = 0;
@@ -650,11 +665,17 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
   const onWheel = (event) => {
     event.preventDefault();
     const unit = event.deltaMode === 1 ? 40 : event.deltaMode === 2 ? 400 : 1;
+    const now = performance.now();
+    const quiet = now - wheelAt > WHEEL.rest;
+    wheelAt = now;
+    if (wheelLock && !quiet) return;
+    if (quiet) wheelAcc = 0;
+    wheelLock = false;
     wheelAcc += (Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX) * unit;
-    const steps = Math.trunc(wheelAcc / 42);
-    if (!steps) return;
-    wheelAcc -= steps * 42;
-    step(clamp(steps, -3, 3));
+    if (Math.abs(wheelAcc) < 24) return;
+    step(Math.sign(wheelAcc));
+    wheelAcc = 0;
+    wheelLock = true;
   };
 
   const onDown = (event) => {
@@ -676,9 +697,9 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
     drag.v = 0.7 * drag.v + 0.3 * ((event.clientY - drag.lastY) / dt) * 1000;
     drag.lastY = event.clientY;
     drag.lastAt = now;
-    pos = drag.from - dy / WHEEL.drag;
+    pos = band(drag.from - dy / WHEEL.drag);
     vel = 0;
-    const near = Math.round(pos);
+    const near = fit(pos);
     if (near !== target) {
       target = near;
       changed();
@@ -688,12 +709,15 @@ export function createWheel(host, { items, days, palettes = [], stack = null, wo
   const onUp = (event) => {
     if (!drag || event.pointerId !== drag.id) return;
     const release = drag.v;
+    const start = fit(drag.from);
     drag = null;
     host.classList.remove("is-dragging");
     if (!moved) return;
-    const project = ((release / 1000) * 0.99) / (1 - 0.99);
-    const next = Math.round(pos - project / WHEEL.drag);
-    vel = -release / WHEEL.drag;
+    // a flick that has not yet crossed into the next block still moves exactly one
+    const near = fit(pos);
+    const flick = Math.abs(release) > 350 ? -Math.sign(release) : 0;
+    const next = near === start ? fit(start + flick) : near;
+    vel = 0;
     if (next !== target) {
       target = next;
       changed();
