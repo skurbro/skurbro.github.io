@@ -4297,7 +4297,7 @@ loadFace().then((loaded) => {
 // ---------- side rain ----------
 // Slow columns of faint glyphs in the empty margins left and right of the code column. The pointer lights
 // them up and leaves a short trail that fades out over a couple of seconds.
-const RAIN = { speed: [5, 14], density: 0.5, base: 0.075, lit: 0.9, radius: 70, trailMs: 2000, gap: 2, buckets: 12 };
+const RAIN = { speed: [5, 14], density: 0.45, base: 0.032, lit: 0.42, radius: 70, trailMs: 2000, gap: 3, fade: 26, buckets: 12 };
 const RAIN_GLYPHS = "01<>/\\{}[]()=+*:;.|-_#$%&@~^";
 const rainCanvas = document.createElement("canvas");
 rainCanvas.className = "rain";
@@ -4380,7 +4380,8 @@ function drawRain(now) {
       col.glyphs.unshift(pickGlyph());
     }
     const x = col.c * CELL_W;
-    const edge = smooth(clamp(col.reach / 10, 0, 1));
+    // long, eased fade toward the code column so the rain never competes with it
+    const edge = smooth(clamp(col.reach / RAIN.fade, 0, 1)) ** 1.6;
     const near = trail.length && x > minX - pad && x < maxX + pad;
     for (let k = 0; k < rows; k++) {
       const ch = col.glyphs[k];
@@ -4392,7 +4393,7 @@ function drawRain(now) {
       if (g > 0.02) {
         // lit glyphs shimmer a little
         if (Math.random() < 0.04) col.glyphs[k] = RAIN_GLYPHS[Math.floor(Math.random() * RAIN_GLYPHS.length)];
-        const level = Math.min(RAIN.buckets - 1, Math.floor(g * RAIN.buckets));
+        const level = Math.min(RAIN.buckets - 1, Math.floor(g * (0.25 + 0.75 * edge) * RAIN.buckets));
         lit[level].push(x, y + FONT_PX * EM_TOP - CELL_H + 1, col.glyphs[k]);
       } else if (base > 0.004) {
         const level = Math.min(RAIN.buckets - 1, Math.floor((base / RAIN.base) * RAIN.buckets));
